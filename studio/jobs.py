@@ -116,7 +116,7 @@ DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "la
 AUTO_LEN = (10, 90)      # Length on Auto: each clip as long as its moment, inside these
 
 
-LIMITS = {"max_clips": (1, 50), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 2160)}
+LIMITS = {"max_clips": (1, 50), "min_len": (5, 10800), "max_len": (10, 10800), "quality": (360, 2160)}
 
 
 def clean_options(options) -> dict:
@@ -572,8 +572,8 @@ def request_render(jid, cid, changes: dict):
         raise ValueError("Those times aren't valid.")
     if "src_offset" in clip and new["end"] - new["start"] < 3 and "start" not in changes and "end" not in changes:
         raise ValueError("This moment was not in the saved part of the stream, so it can't be made again.")
-    if not 3 <= new["end"] - new["start"] <= 180:
-        raise ValueError("A clip can be 3 to 180 seconds long.")
+    if not 3 <= new["end"] - new["start"] <= 10800:
+        raise ValueError("A clip can be 3 seconds to 3 hours long.")
     for k in ("hook", "title", "description", "style", "layout"):
         if k in changes:
             new[k] = str(changes[k])[:{"hook": 60, "title": 100, "description": 2000}.get(k, 20)]
@@ -1884,8 +1884,8 @@ def add_range(jid, a, b, hook=""):
     a, b = max(0.0, min(a, b)), min(dur or max(a, b), max(a, b))
     if b - a < 3:
         raise ValueError("Mark at least 3 seconds.")
-    if b - a > 180:
-        raise ValueError("A clip can be 3 minutes at most.")
+    if b - a > 10800:
+        raise ValueError("A clip can be 3 hours at most.")
     d = Path(job["dir"])
     piece = None
     if not _source_files(job) and (job.get("source") or {}).get("type") != "url":

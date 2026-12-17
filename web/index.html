@@ -1196,6 +1196,29 @@ input.cmp-q{width:220px;height:34px}
 @media (max-width:640px){.cpr img,.cpr-none{width:56px}.cpr>a.btn{display:none}.cmp-pickhead .row{width:100%}input.cmp-q{flex:1;width:auto}.cmp-foot .grow{flex-basis:100%}.job.cct{padding:12px 12px 2px;border-radius:12px}}
 
 /* ---------- a streamer in a popup, and the one question after adding them */
+.lp-set{margin:-2px 0 8px;padding:10px 12px 12px;background:#fff;border-radius:14px;--a:0%;--b:100%}
+.rg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--faint)}
+.rg-head b{font-weight:600}
+.rg{position:relative;height:58px;border-radius:10px;overflow:hidden;background:var(--brand-ink);touch-action:none;cursor:ew-resize;user-select:none}
+.lp-set.wait .rg{cursor:default}
+.rg.wait{background:var(--muted);animation:rgwait 1.2s ease-in-out infinite}
+@keyframes rgwait{50%{opacity:.5}}
+.rg.nofr{background:var(--muted)}
+.rg-fr{position:absolute;inset:0;display:flex}
+.rg-fr img{flex:1;min-width:0;height:100%;object-fit:cover;pointer-events:none}
+.rg-dim{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.72);pointer-events:none}
+.rg-dim.l{left:0;width:var(--a)}.rg-dim.r{left:var(--b);right:0}
+.rg-win{position:absolute;top:0;bottom:0;left:var(--a);width:calc(var(--b) - var(--a));border:3px solid var(--brand);border-radius:10px;pointer-events:none}
+.rg-hd{position:absolute;top:0;bottom:0;width:17px;background:var(--brand);display:grid;place-items:center;cursor:ew-resize}
+.rg-hd::after{content:"";width:3px;height:20px;border-radius:2px;background:#fff}
+.rg-hd.a{left:var(--a);border-radius:10px 0 0 10px}.rg-hd.b{left:calc(var(--b) - 17px);border-radius:0 10px 10px 0}
+.rg-tt{display:flex;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.rg-nk{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint);font-weight:600}
+.rg-nud{display:flex;align-items:center;height:40px;border:1px solid var(--line-2);border-radius:10px;background:#fff}
+.rg-nud button{width:36px;height:100%;border:0;background:transparent;font-size:17px;color:var(--brand-ink);cursor:pointer;border-radius:10px}
+.rg-nud button:hover{background:var(--muted)}
+.rg-nud input,.rg-nud input:focus{width:76px;height:36px;border:0;background:transparent;padding:0;text-align:center;font-weight:600;color:var(--brand-ink);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.rg-nk{width:100%;justify-content:space-between}}
 .dlg.peek{width:780px;padding:16px;gap:12px}
 .peek-top{display:flex;align-items:center;gap:11px;min-width:0}
 .peek-player{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--brand-ink)}
@@ -3531,7 +3554,7 @@ function campPage(e, u) {
         ${step(4, "Small text", "Optional. A handle or a line under the big text.", `<input class="cpg-in" data-mcf="overlay_text" data-key="${k}" maxlength="60" value="${esc(e.overlay_text)}" placeholder="@brand · link in bio">`, !!e.overlay_text)}
         ${step(5, "Auto-post", "Optional. Clips made for this campaign post themselves.", cpgAuto(e), !!e.autopost?.on)}
         <details class="cpg-adv"><summary>${ic("sliders")}Clip settings<span>${r.min_len}–${r.max_len} s · up to ${r.max_clips} a video</span></summary>
-          <div class="cpg-nums">${num("min_len", "Shortest", "s", 5, 120)}${num("max_len", "Longest", "s", 10, 180)}${num("max_clips", "Per video", "clips", 1, 50)}${num("live_per_hour", "Per hour live", "clips", 1, 60)}${num("min_score", "Lowest score", "", 0, 100)}</div>
+          <div class="cpg-nums">${num("min_len", "Shortest", "s", 5, 10800)}${num("max_len", "Longest", "s", 10, 10800)}${num("max_clips", "Per video", "clips", 1, 50)}${num("live_per_hour", "Per hour live", "clips", 1, 60)}${num("min_score", "Lowest score", "", 0, 100)}</div>
           <label class="cpg-row cpg-focus"><span>Look for</span><textarea class="cpg-in" data-mcr="focus" data-key="${k}" rows="2" maxlength="300" placeholder="e.g. clutch plays and big reactions">${esc(r.focus)}</textarea></label>
         </details>
         <div class="cpg-bar" id="cpgbar"${S.cpg[e.key] ? "" : " hidden"}><span>You have unsaved changes</span><button class="btn sm ghost" data-act="cpgundo" data-key="${k}">Discard</button><button class="btn primary" data-act="cpgsave" data-key="${k}">${ic("check")}Save changes</button></div>
@@ -3774,8 +3797,8 @@ function drawAdd(variant) {
     ${c ? "" : `<div class="composer-opts" inert><div class="og og6">
       <div class="ob o3"><div class="ot">Clips</div><div class="nsteps">
         ${stepper("o_max", "How many", cr?.max_clips ?? 6, 1, 50, 1, "")}
-        ${stepper("o_min", "Shortest", cr?.min_len ?? 15, 5, 120, 5, "s")}
-        ${stepper("o_maxlen", "Longest", cr?.max_len ?? 60, 10, 180, 5, "s")}
+        ${stepper("o_min", "Shortest", cr?.min_len ?? 15, 5, 10800, 5, "s")}
+        ${stepper("o_maxlen", "Longest", cr?.max_len ?? 60, 10, 10800, 5, "s")}
       </div></div>
       ${langSeg(c?.lang || "en")}
       <div class="ob o3"><label class="f"><span class="ot" style="margin:0">Big text on every clip <span style="font-weight:400">(optional)</span></span>
@@ -3930,6 +3953,96 @@ function attach(list) {
 }
 function canGo(A = att()) { return !A.busy && (A.files.length > 0 || A.links.some(l => l.state === "ok")); }
 
+/* ---------- each video's own part to clip, under its row: a strip of its frames with two handles, and its times */
+const hms = s => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+const unHms = t => { const p = String(t || "").trim().split(":"); if (!p[0] || p.length > 3) return null; const n = p.map(Number); return n.some(x => !isFinite(x) || x < 0) ? null : n.reduce((a, x) => a * 60 + x, 0); };
+const rgMin = D => Math.min(60, D);          // the shortest part that can be picked (a shorter video is taken whole)
+const rgOpts = x => x.range ? {range_start: Math.round(x.range[0]), range_end: Math.round(x.range[1])} : {};
+function setHtml(A, x, D, frames) {
+  if (!D && frames !== null) return "";
+  if (!D) return `<div class="lp-set wait"><div class="rg-head"><b>Length</b><span class="rg-len">Getting the video's length…</span></div><div class="rg wait"></div></div>`;
+  const dis = A.busy ? " disabled" : "", [a, b] = x.range || [0, D];
+  const fr = (frames || []).map(f => `<img src="${esc(f)}" alt="" draggable="false">`).join("");
+  const nud = (k, l, v) => `<div class="rg-nk"><span>${l}</span><span class="rg-nud"><button type="button" data-rgn="${k}" data-d="-1" data-id="${x.id}" aria-label="${l} one second earlier"${dis}>&minus;</button><input data-rgt="${k}" data-id="${x.id}" value="${hms(v)}" aria-label="${l} of the part"${dis}><button type="button" data-rgn="${k}" data-d="1" data-id="${x.id}" aria-label="${l} one second later"${dis}>+</button></span></div>`;
+  return `<div class="lp-set" data-set="${x.id}" style="--a:${a / D * 100}%;--b:${b / D * 100}%"><div class="rg-head"><b>Length</b><span class="rg-len">${fmtLen(b - a)} long</span></div>
+    <div class="rg${fr ? "" : frames === null ? " wait" : " nofr"}" data-rg="${x.id}" data-dur="${D}"><div class="rg-fr">${fr}</div>
+      <i class="rg-dim l"></i><i class="rg-dim r"></i><div class="rg-win"></div><span class="rg-hd a" data-h="a"></span><span class="rg-hd b" data-h="b"></span></div>
+    <div class="rg-tt">${nud("a", "Start", a)}${nud("b", "End", b)}</div></div>`;
+}
+const rgItem = id => { const A = att(); return [...A.links, ...A.files].find(y => y.id === id); };
+function rgPaint(x) {
+  const set = document.querySelector(`[data-set="${x.id}"]`), rg = set?.querySelector(".rg"); if (!rg) return;
+  const D = +rg.dataset.dur, [a, b] = x.range || [0, D];
+  set.style.setProperty("--a", a / D * 100 + "%"); set.style.setProperty("--b", b / D * 100 + "%");
+  const [ia, ib] = set.querySelectorAll("[data-rgt]");
+  if (document.activeElement !== ia) ia.value = hms(a);
+  if (document.activeElement !== ib) ib.value = hms(b);
+  set.querySelector(".rg-len").textContent = `${fmtLen(b - a)} long`;
+}
+function rgSet(x, D, a, b) {
+  const m = rgMin(D);
+  a = Math.max(0, Math.min(a, D - m)); b = Math.min(D, Math.max(b, a + m));
+  x.range = a < 0.5 && b > D - 0.5 ? null : [a, b]; rgPaint(x);
+}
+function rgLink(l) {          // the link's length and pictures, asked for once it has been recognised
+  if (l.info.is_live || l.info.frames !== undefined) return;
+  l.info.frames = null;
+  api("/api/preview/frames?url=" + encodeURIComponent(l.url)).catch(() => null).then(r => {
+    l.info.frames = r?.frames || []; if (r?.duration) l.info.duration = r.duration; drawAtt();
+  });
+}
+async function rgFile(f) {    // an uploaded file's pictures, taken in the browser
+  if (f.frames !== undefined) return;
+  f.frames = null;
+  const out = [], v = document.createElement("video"), c = document.createElement("canvas");
+  const once = ev => new Promise((ok, no) => { const t = setTimeout(no, 8000);
+    v.addEventListener(ev, () => { clearTimeout(t); ok(); }, {once: true}); v.addEventListener("error", () => { clearTimeout(t); no(); }, {once: true}); });
+  try {
+    v.muted = true; v.preload = "auto"; v.src = f.src;
+    await once("loadedmetadata");
+    if (isFinite(v.duration)) f.dur = v.duration;
+    drawAtt();
+    c.width = 160; c.height = 90;
+    for (let k = 0; k < 12 && f.dur && att().files.includes(f); k++) {
+      v.currentTime = (k + 0.5) * f.dur / 12; await once("seeked");
+      c.getContext("2d").drawImage(v, 0, 0, 160, 90); out.push(c.toDataURL("image/jpeg", 0.6));
+    }
+  } catch {}
+  v.removeAttribute("src"); v.load();
+  f.frames = out; drawAtt();
+}
+document.addEventListener("pointerdown", e => {
+  const rg = e.target.closest?.("[data-rg]"); if (!rg || att().busy || e.button > 0) return;
+  const x = rgItem(rg.dataset.rg); if (!x) return;
+  const D = +rg.dataset.dur, box = rg.getBoundingClientRect(), at = ev => Math.max(0, Math.min(D, (ev.clientX - box.left) / box.width * D));
+  const [a0, b0] = x.range || [0, D], t0 = at(e);   // a handle, the picked part (moved whole), or the nearest end
+  const h = e.target.dataset?.h || (x.range && t0 > a0 && t0 < b0 ? "w" : Math.abs(t0 - a0) <= Math.abs(t0 - b0) ? "a" : "b");
+  e.preventDefault(); rg.setPointerCapture(e.pointerId);
+  const move = ev => { const [a, b] = x.range || [0, D], t = at(ev);
+    if (h === "w") { const s = Math.max(0, Math.min(D - (b0 - a0), a0 + t - t0)); return rgSet(x, D, s, s + (b0 - a0)); }
+    h === "a" ? rgSet(x, D, Math.min(t, b - rgMin(D)), b) : rgSet(x, D, a, Math.max(t, a + rgMin(D))); };
+  move(e);
+  rg.onpointermove = move;
+  rg.onpointerup = rg.onpointercancel = () => { rg.onpointermove = rg.onpointerup = rg.onpointercancel = null; };
+});
+document.addEventListener("click", e => {        // Start and End, a second at a time
+  const n = e.target.closest?.("[data-rgn]"); if (!n || n.disabled) return;
+  const x = rgItem(n.dataset.id), rg = n.closest("[data-set]")?.querySelector(".rg"); if (!x || !rg) return;
+  const D = +rg.dataset.dur, [a, b] = x.range || [0, D], by = +n.dataset.d, m = rgMin(D);
+  n.dataset.rgn === "a" ? rgSet(x, D, Math.min(a + by, b - m), b) : rgSet(x, D, a, Math.max(b + by, a + m));
+});
+document.addEventListener("keydown", e => {        // the time boxes: Enter takes what was typed
+  if (e.key === "Enter" && e.target.dataset?.rgt) { e.preventDefault(); e.target.blur(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target, d = t.dataset || {}; if (!d.rgt) return;
+  const x = rgItem(d.id), rg = t.closest("[data-set]")?.querySelector(".rg"); if (!x || !rg) return;
+  const D = +rg.dataset.dur, v = unHms(t.value), [a, b] = x.range || [0, D], m = rgMin(D);
+  if (v == null) return rgPaint(x);
+  d.rgt === "a" ? rgSet(x, D, Math.min(v, b - m), b) : rgSet(x, D, a, Math.max(v, a + m));
+  t.value = hms((x.range || [0, D])[d.rgt === "a" ? 0 : 1]);
+});
+
 /* one row style for everything: picture on the left, name and details, state on the right */
 function rowHtml(A, {id, kind, thumb, len, title, sub, side, bar, ask}) {
   const x = [...A.links, ...A.files].find(y => y.id === id), has = !!(ask || "").trim(), open = !!x?.askOpen;
@@ -3946,6 +4059,8 @@ function rowHtml(A, {id, kind, thumb, len, title, sub, side, bar, ask}) {
 function drawAtt() {
   const box = $("#attIn"); if (!box) return;
   const A = att();
+  A.files.forEach(f => f.state !== "error" && rgFile(f));
+  A.links.forEach(l => l.state === "ok" && rgLink(l));
   let h = A.note ? `<div class="lp bad">${ic("warn")}<span>${esc(A.note)}</span></div>` : "";
   h += A.links.map(l => {
     if (l.state === "wait") return `<div class="lp wait" data-row="${l.id}"><div class="th"></div><div class="tx"><span class="sk" style="width:62%"></span><span class="sk" style="width:34%"></span></div>
@@ -3956,13 +4071,13 @@ function drawAtt() {
     return rowHtml(A, {id: l.id, kind: "link", thumb: i.thumb ? `<img src="${i.thumb}" alt="">` : "", len: i.duration && !i.is_live ? fmtLen(i.duration) : "",
       title: i.title, sub: esc(i.uploader || "Video link"),
       side: l.sending ? `<span class="ok up">Sending</span>` : i.is_live ? `<span class="ok live"><i></i>Live now</span>` : `<span class="ok">${ic("check")}Ready</span>`,
-      ask: i.is_live ? null : l.ask || ""});
+      ask: i.is_live ? null : l.ask || ""}) + (i.is_live ? "" : setHtml(A, l, i.duration, i.frames));
   }).join("");
   h += A.files.map(f => rowHtml(A, {id: f.id, kind: "file", thumb: `<video src="${f.src}#t=1" muted preload="metadata" playsinline></video>`,
     len: f.dur ? fmtLen(f.dur) : "", title: f.file.name,
     sub: f.state === "error" ? `<em>${esc(f.err)}</em>` : fmtSize(f.file.size) + " · uploaded file",
     side: f.state === "up" ? `<span class="ok up">${f.pct < 100 ? f.pct + "%" : "Starting"}</span>` : f.state === "error" ? "" : `<span class="ok">${ic("check")}Ready</span>`,
-    bar: f.state === "up" ? f.pct : null, ask: f.state === "error" ? null : f.ask || ""})).join("");
+    bar: f.state === "up" ? f.pct : null, ask: f.state === "error" ? null : f.ask || ""}) + (f.state === "error" ? "" : setHtml(A, f, f.dur, f.frames))).join("");
   const n = batchUsed(A);
   if (n && !A.busy && n < batchMax())
     h += `<button type="button" class="addrow" data-act="addmore">${ic("plus")}Add another video<span>${n} of ${batchMax()}</span></button>`;
@@ -4172,14 +4287,14 @@ async function makeClipsRun() {
   };
   for (const {l, ph} of links2) {
     l.sending = true; drawAtt();
-    try { const j = await send("/api/jobs", {url: l.url, options: {...opts, ...(l.ask?.trim() ? {ask: l.ask.trim()} : {})}, creator: who}); l.state = "done"; started++; done(ph, j); }
+    try { const j = await send("/api/jobs", {url: l.url, options: {...opts, ...rgOpts(l), ...(l.ask?.trim() ? {ask: l.ask.trim()} : {})}, creator: who}); l.state = "done"; started++; done(ph, j); }
     catch (e) { l.state = "bad"; l.msg = e.message; failed++; done(ph); }
     l.sending = false; drawAtt();
   }
   for (const {f, ph} of files2) {
     f.state = "up"; f.pct = 0; drawAtt();
     const up = setInterval(() => { ph.progress = Math.max(0.01, (f.pct || 0) / 100 * 0.08); ph.stage = `Uploading ${Math.round(f.pct || 0)}%`; }, 300);
-    try { await sendFile(f, who, {...opts, ...(f.ask?.trim() ? {ask: f.ask.trim()} : {})}); f.state = "done"; started++; clearInterval(up); ph.stage = "Starting"; await tick(); done(ph); }
+    try { await sendFile(f, who, {...opts, ...rgOpts(f), ...(f.ask?.trim() ? {ask: f.ask.trim()} : {})}); f.state = "done"; started++; clearInterval(up); ph.stage = "Starting"; await tick(); done(ph); }
     catch (e) { clearInterval(up); f.state = "error"; f.err = e.message; failed++; done(ph); }
     drawAtt();
   }
@@ -4433,7 +4548,7 @@ function vtlBar(jid) {
   const box = $(`[data-vtl="${CSS.escape(jid)}"]`), st = vtlS(jid); if (!box) return;
   const el = box.querySelector('[data-v="bar"]');
   if (st.a == null) { if (el.innerHTML) el.innerHTML = ""; return; }
-  const len = st.b - st.a, bad = len < 3 ? " (at least 3 s)" : len > 180 ? " (3 min at most)" : "";
+  const len = st.b - st.a, bad = len < 3 ? " (at least 3 s)" : len > 10800 ? " (3 hours at most)" : "";
   const len_ = `<b>${fmt(st.a)} → ${fmt(st.b)}</b> · ${Math.round(len)} s${bad ? `<em>${bad}</em>` : ""}`;
   if (!el.firstElementChild) {
     el.innerHTML = `<div class="vtl-bar"><span class="len"></span>
@@ -4481,10 +4596,10 @@ document.addEventListener("pointerdown", e => {
   let moved = false;
   const move = ev => {
     const t = at(ev); if (Math.abs(ev.clientX - x0) > 4) moved = true;
-    if (h === "a") st.a = Math.max(0, st.b - 180, Math.min(t, st.b - 3));
-    else if (h === "b") st.b = Math.min(w.D, st.a + 180, Math.max(t, st.a + 3));
+    if (h === "a") st.a = Math.max(0, st.b - 10800, Math.min(t, st.b - 3));
+    else if (h === "b") st.b = Math.min(w.D, st.a + 10800, Math.max(t, st.a + 3));
     else if (inside) { const d = Math.max(-a0, Math.min(w.D - b0, t - t0)); st.a = a0 + d; st.b = b0 + d; }
-    else if (moved) { st.a = Math.max(0, Math.min(t0, t)); st.b = Math.min(w.D, Math.max(t0, t)); if (st.b - st.a > 180) { if (t < t0) st.a = st.b - 180; else st.b = st.a + 180; } }
+    else if (moved) { st.a = Math.max(0, Math.min(t0, t)); st.b = Math.min(w.D, Math.max(t0, t)); if (st.b - st.a > 10800) { if (t < t0) st.a = st.b - 10800; else st.b = st.a + 10800; } }
     vtlDraw(jid);
   };
   const up = () => {
@@ -4557,8 +4672,8 @@ document.addEventListener("pointerdown", e => {
   const card = box.closest(".livecard")?.parentElement || document;
   const move = ev => {
     const t = at(ev);
-    if (h === "a") x.a = Math.max(from, x.b - 180, Math.min(t, x.b - 3));
-    else if (h === "b") x.b = Math.min(to, x.a + 180, Math.max(t, x.a + 3));
+    if (h === "a") x.a = Math.max(from, x.b - 10800, Math.min(t, x.b - 3));
+    else if (h === "b") x.b = Math.min(to, x.a + 10800, Math.max(t, x.a + 3));
     else if (inside) { const d = Math.max(from - a0, Math.min(to - b0, t - start)); x.a = a0 + d; x.b = b0 + d; }
     ltlDraw(card, j);
   };
@@ -4902,7 +5017,7 @@ function drawCampBar() {
     <button type="button" class="chip chip-ic cb-opt" data-act="cbopts" aria-expanded="${!!S.cbOpen}" title="Clip settings" aria-label="Clip settings">${ic("sliders")}</button></div>
     <div class="cb-panel"${S.cbOpen ? "" : " hidden"}><div class="og">
       <div class="ob wide"><div class="ot">Clips${cur ? ` · for ${esc(cur.name)}` : ""}</div><div class="nsteps">
-        ${stepper("cb_max", "How many", r.max_clips, 1, 50, 1, "")}${stepper("cb_min", "Shortest", r.min_len, 5, 120, 5, "s")}${stepper("cb_maxlen", "Longest", r.max_len, 10, 180, 5, "s")}</div></div>
+        ${stepper("cb_max", "How many", r.max_clips, 1, 50, 1, "")}${stepper("cb_min", "Shortest", r.min_len, 5, 10800, 5, "s")}${stepper("cb_maxlen", "Longest", r.max_len, 10, 10800, 5, "s")}</div></div>
       <div class="ob cb-save"><p class="help">${cur ? `Clip settings are kept on ${esc(cur.name)}, wherever it's used.` : `For all of ${esc(c.name)}'s new clips: recordings, links and uploads.`}</p>
         <button type="button" class="btn primary" data-act="cbsave">${ic("check")}Save</button></div>
     </div></div>`);
@@ -5005,7 +5120,7 @@ function campRow(c, e, open) {
           <div class="cmp-two" style="margin-top:12px"><label class="f">Hashtags on its posts<input data-ck="${k}" data-f="hashtags" value="${esc(e.hashtags.map(t => "#" + t).join(" "))}" placeholder="#TheWeeknd #ad"></label>
             <div><span class="cmp-k">Colour on the Clips page</span><span class="cmp-colors" role="group" aria-label="Colour">${[0, 1, 2, 3, 4, 5].map(n => `<button class="cc${n}${n === e.color ? " on" : ""}" data-act="campcolor" data-key="${k}" data-n="${n}" title="Colour ${n + 1}" aria-label="Colour ${n + 1}"></button>`).join("")}</span></div></div></section>
         <details class="cmp-sec cmp-fold" id="rules-${k}"><summary><h4>${ic("sliders")}Clip rules</h4><span>Length and how many</span></summary>
-          <div class="cmp-rules">${num("min_len", "Shortest", "s", 5, 120)}${num("max_len", "Longest", "s", 10, 180)}${num("max_clips", "Per video", "clips", 1, 50)}${num("live_per_hour", "Per hour live", "clips", 1, 60)}${num("min_score", "Lowest score", "/100", 0, 100)}</div>
+          <div class="cmp-rules">${num("min_len", "Shortest", "s", 5, 10800)}${num("max_len", "Longest", "s", 10, 10800)}${num("max_clips", "Per video", "clips", 1, 50)}${num("live_per_hour", "Per hour live", "clips", 1, 60)}${num("min_score", "Lowest score", "/100", 0, 100)}</div>
           <label class="f" style="margin-top:14px">What to look for<textarea class="cmp-focus" data-ck="${k}" data-r="focus" maxlength="300" rows="2" placeholder="e.g. Moments where he talks about trading or reacts to a big win. Skip swearing.">${esc(r.focus)}</textarea></label></details>
       </div></div>
       <div class="cmp-foot">${e.url ? `<a class="btn sm ghost" href="${esc(e.url)}" target="_blank" rel="noopener">Open ${ic("upright")}</a>` : ""}

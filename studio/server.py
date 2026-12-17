@@ -943,6 +943,23 @@ def link_preview(request: Request, url: str = ""):
         raise HTTPException(422, "Couldn't open that video. Check the link is public and complete.")
 
 
+@app.get("/api/preview/frames")
+def link_frames(request: Request, url: str = ""):
+    """A link's length and pictures from along it, for the bar that picks the part to clip. Without them the video
+    is simply clipped whole, so a failure here is an empty answer."""
+    url = url.strip()[:500]
+    if not media.site_allowed(url):
+        raise HTTPException(400, "Paste a full link to a YouTube, Twitch or Kick video.")
+    try:
+        auth.throttle(f"frames:{_me(request).id}", 20, 60)
+    except auth.AuthError:
+        raise HTTPException(429, "Too many links at once. Wait a moment.")
+    try:
+        return _lookup(media.preview_frames, url)
+    except Exception:  # noqa: BLE001
+        return {"duration": 0, "frames": []}
+
+
 def _need_ai():
     """No working AI key, no clipping."""
     try:
