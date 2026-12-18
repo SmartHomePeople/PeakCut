@@ -167,8 +167,31 @@ LAYOUTS = {"blur": "Full frame + blurred fill", "zoom": "Zoomed in + blurred fil
            "left": "Fill the screen, keep the left side", "right": "Fill the screen, keep the right side",
            "fit": "Full frame on black", "split": "Split screen: left half on top, right half below (two people)",
            "gameplay": "Gameplay fills the screen, facecam in the corner",
-           "podcast": "Podcast split screen: two people one above the other, one full screen, switching with the camera"}
+           "podcast": "Podcast split screen: two people one above the other, one full screen, switching with the camera",
+           "facecam": "Facecam split: the streamer's face on top, the game below"}
 _FILLS = ("crop", "left", "right", "gameplay")      # layouts where the picture covers the whole frame
+
+
+# The facecam split layout (picked per video). It is built from the same parts as a style with the cam on top: the
+# streamer's cam fills the top 720 pixels, the game the 1200 below, the captions sit on the line between them.
+# What is different: the cam is cropped tight on the face, the game is cropped to the middle of the action with the
+# cam cut out of it (both found once per video, studio/facecam.py), the captions are big white letters with a thick
+# black edge, and there is no heading across the top.
+SPLIT_CAM = {"x": 0, "y": 0, "w": 100, "h": round(100 * 720 / H, 2)}
+SPLIT_CAP = {"anim": "pop", "font": "Poppins Black", "color": "FFFFFF", "hi": "FFFFFF", "key": "FFFFFF", "outline": 12,
+             "shadow": False, "size": 150, "per": 3, "upper": True, "pop": 108, "y": None, "bg": False}
+
+
+def split_look(look: dict, plan) -> dict:
+    """A look with layout "facecam", ready to draw. plan: {"cam", "game"} (facecam.split_plan), or empty when no webcam
+    was found in the video: then the clip is made the classic way (the full frame over a blurred fill)."""
+    if look.get("layout") != "facecam":
+        return look
+    if not (isinstance(plan, dict) and plan.get("cam") and plan.get("game")):
+        return {**look, "layout": "blur", "cam": None, "cam_src": None, "game_src": None}
+    return {**look, "layout": "crop", "cam": dict(SPLIT_CAM), "cam_src": plan["cam"], "game_src": plan["game"],
+            "cam_style": {"r": 0, "bw": 0, "bc": "FFFFFF"}, "cap": {**look["cap"], **SPLIT_CAP, "show": look["cap"]["show"]},
+            "hook": {**look["hook"], "show": False}}
 
 
 def _ts(t):
@@ -593,6 +616,8 @@ def needed_height(look, cam_src=None, aspect=16 / 9) -> int:
         return max(dw / (rw * aspect), dh / rh) / SLACK
     if cam and cam["stack"]:
         dw, dh = W, H - cam["bh"]
+    elif look["layout"] == "facecam":        # the face and the half-width game picture are fine at 1080: more would only be bigger files
+        return 1080
     elif look["layout"] in _FILLS or look["layout"] == "podcast":    # a podcast split enlarges narrow parts
         dw, dh = W, H
     elif look["layout"] == "zoom":
@@ -690,6 +715,7 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
         raise ValueError(f"Invalid clip timestamps: start ({start:.2f}s) must be before end ({end:.2f}s).")
     out_dir.mkdir(parents=True, exist_ok=True)
     look = templates.clean_look(clip["look"]) if isinstance(clip.get("look"), dict) else templates.legacy(clip.get("style", "bounce"), clip.get("layout", "blur"))
+    look = split_look(look, clip.get("facecam_split"))
     gs, crop = look.get("game_src"), ""
     if gs:                                # only this part of the video is shown (a zoomed-in stream, say)
         gx, gy = _even(src_w * gs["x"]) if gs["x"] else 0, _even(src_h * gs["y"]) if gs["y"] else 0

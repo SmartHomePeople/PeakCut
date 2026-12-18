@@ -3616,6 +3616,7 @@ function drawAdd(variant) {
       ${c || !S.mc.list.some(e => e.ready !== false) ? "" : picker("o_camp", "Campaign", [{v: "", label: "No campaign", icon: "money"}, ...S.mc.list.filter(e => e.ready !== false).map(e => ({v: e.key, label: e.name, img: e.logo && !isMovie(e.logo) ? campLogoUrl(LIBC, e) : "", icon: "coins"}))], "")}
       ${c ? "" : picker("o_creator", "File under streamer", [{v:"", label:"No streamer", icon:"user"}, ...S.creators.map(x => ({v:x.id, label:x.name, img:x.profile?.pic && x.profile.channel === x.channel ? avatarUrl(x) : ""}))], "")}
       ${c || !tplAll().length ? "" : tplChip("o_tpl", S.tpl.default)}
+      ${picker("o_layout", "Layout", [{v: "", label: "Classic layout", icon: "sliders"}, {v: "facecam", label: "Facecam split", icon: "user"}], "")}
       <span class="grow"></span>
       ${c ? "" : `<button type="button" class="chip chip-ic" data-act="toggleopts" aria-expanded="false" title="Options" aria-label="Options">${ic("sliders")}</button>`}
       <button class="btn primary" id="goBtn">${ic("scissors")}Make clips</button>
@@ -3733,6 +3734,7 @@ function jobOptions() {
   const n = id => { const v = $(id)?.value ?? ""; return v === "" ? null : Number(v); };     // a streamer's page has no options here
   const o = {max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen")};      // the quality follows the style
   if ($("#o_tpl")?.value) o.template = $("#o_tpl").value;
+  if ($("#o_layout")?.value) o.layout = $("#o_layout").value;      // "" is the classic layout: the style decides
   if ($("#o_camp")?.value) o.campaign = $("#o_camp").value;
   if ($("#o_hook")) { o.hook_text = $("#o_hook").value.trim(); o.description_text = $("#o_desc").value.trim(); }
   const capt = $("#o_captions");          // sent when it is off, or changed by hand: otherwise the style and the streamer decide

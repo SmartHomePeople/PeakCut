@@ -385,7 +385,8 @@ def create(source: dict, options: dict, enqueue=True, creator=None, kind="video"
     opts = {**base, **picked}
     # the look of its clips: the template picked for this video, else the streamer's, else the account's default
     opts["template"], opts["look"] = templates.pick(opts.get("template"), c)
-    if picked.get("layout") and not picked.get("template"):    # a layout chosen for this video (e.g. gameplay) wins
+    # a layout chosen for this video (e.g. gameplay) wins; the facecam split is picked on its own, so it wins over the template
+    if picked.get("layout") == "facecam" or (picked.get("layout") and not picked.get("template")):
         opts["look"] = {**opts["look"], "layout": picked["layout"]}
     opts["layout"] = opts["look"]["layout"]
     if "quality" not in picked:                     # worked out from the style: as sharp as what it shows needs
@@ -1220,6 +1221,52 @@ def _facecam(job) -> list | None:
     return job["facecam"]
 
 
+def _facecam_split(job, notes=None) -> dict | None:
+    """The plan for the facecam split layout, once for the whole video: where the face is cropped in the webcam, and
+    where the game is cropped so the webcam is not in it ({"cam", "game"}, shares of the frame). The AI looks at a few
+    frames spread over the whole video (facecam.find_split). None when there is no webcam to show (a podcast, say), or
+    the frames don't agree: those clips are made the classic way.
+
+    A long video is never fetched whole (only each clip's stretch is), so its frames are fetched as short pieces
+    from the link, at the moments spread over its length."""
+    path = job.get("source_path")
+    found, w, h = None, int(job.get("width") or 0), int(job.get("height") or 0)
+    try:
+        if path and Path(path).is_file():
+            found = facecam.find_split(path)
+        elif (job.get("source") or {}).get("type") == "url" and job.get("duration"):
+            url, tmp, dims = job["source"]["url"], Path(job["dir"]) / "facecam-frames", []
+            tmp.mkdir(parents=True, exist_ok=True)
+
+            def frame_at(t):
+                piece = media.download_section(url, tmp, f"p{int(t)}", t, t + 6, 1080, exact=True)
+                try:
+                    if not dims:
+                        info = media.probe(piece)
+                        dims.append((int(info["width"]), int(info["height"])))
+                    return facecam._jpeg_at(piece, 2)
+                finally:
+                    Path(piece).unlink(missing_ok=True)
+            try:
+                found = facecam.find_split(None, frame_at=frame_at, duration=float(job["duration"]))
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+            if dims:
+                w, h = dims[0]
+    except Exception:  # noqa: BLE001 - no webcam found is not a failure
+        found = None
+    if not found:
+        if notes is not None:
+            notes.append("No webcam was found in this video, so its clips use the classic layout.")
+        job["facecam_split"] = None
+        return None
+    plan = facecam.split_plan(found, w or 1920, h or 1080)
+    job["facecam_split"] = plan
+    if notes is not None:
+        notes.append(f"Found the webcam ({found['votes']} of {found['of']} frames agree).")
+    return plan
+
+
 def _run_job(job):
     from concurrent.futures import ThreadPoolExecutor
     d = Path(job["dir"])
@@ -1241,6 +1288,7 @@ def _run_job(job):
     job.setdefault("started_at", t0)
     notes = []
     face = False       # where the webcam is in the source, found once; False means not looked for yet
+    split = False      # the same for the facecam split layout: its plan (or None: no webcam), found once
     usage.set_context(job["creator"], job["title"] or src.get("name"))
     resuming = bool(job.pop("resume", False)) and (d / "words.json").is_file()
     # "Clip anyway": the transcript is already written; only the moments are picked again, and the AI must return
@@ -1495,6 +1543,10 @@ def _run_job(job):
                 face = _facecam(job)
             if face:
                 c["facecam"] = face
+            if o["layout"] == "facecam":
+                if split is False:
+                    split = job.get("facecam_split") if "facecam_split" in job else _facecam_split(job, notes)
+                c["facecam_split"] = split
             job["clips"].append(c)
             futures.append((renders.submit(ctx.bind(make), c, list(words)), c))
         job["ai"] = {"model": model, "tokens": tokens, "note": "", "log": notes[-5:]}
